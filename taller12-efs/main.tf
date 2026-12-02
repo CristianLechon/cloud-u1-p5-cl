@@ -69,15 +69,32 @@ resource "aws_vpc_security_group_ingress_rule" "entrada_efs" {
 
 
 # Declaracion de los recursos de AWS
-#resource "aws_instance" "mi_instancia_efs" {
-#  ami             = var.ami_id                                     # ID de la imagen
-#  instance_type   = var.tipo_instancia                             # Tipo de instancia
-#  key_name        = var.nombre_llave                               # Nombre del par de claves
-#  security_groups = [aws_security_group.mi-sg-efs-instancias.name] # asignamos el security group a la instancia
-#  count           = var.cantidad_instancias                        # número de instancias
-#  tags = {
-#    Name = "Mi instancia EFS - ${count.index + 1}" # Etiqueta para identificar la instancia
-#
-#  }
-#  vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancias.id] # Asignamos el security group a la instancia y listo
-#}
+resource "aws_instance" "mi_instancia_efs" {
+  ami             = var.ami_id                                     # ID de la imagen
+  instance_type   = var.tipo_instancia                             # Tipo de instancia
+  key_name        = var.nombre_llave                               # Nombre del par de claves
+  //security_groups = [aws_security_group.mi-sg-efs-instancias.name] # asignamos el security group a la instancia
+  count           = var.cantidad_instancias  # número de instancias
+  vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancias-14.id]                      
+  tags = {
+    Name = "Mi instancia EFS - ${count.index + 1}" # Etiqueta para identificar la instancia
+
+  }
+}
+
+
+# Crear el EFS
+resource "aws_efs_file_system" "mi_efs" {
+  encrypted = true
+  tags = {
+    Name = "EFS-Terraform-jacl"
+  }
+}
+
+# Conectar el EFS a la red
+resource "aws_efs_mount_target" "mi_montaje_target" {
+  file_system_id  = aws_efs_file_system.mi_efs.id
+  subnet_id       = aws_instance.mi_instancia_efs[0].subnet_id # Toma automático la subred de tu instancia 1
+  security_groups = [aws_security_group.mi-sg-efs-14.id]
+}
+
