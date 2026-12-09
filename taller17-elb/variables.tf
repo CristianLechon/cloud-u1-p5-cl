@@ -21,7 +21,7 @@ variable "tipo_instancia" {
 variable "nombre_llave" {
   description = "nombre del par de llaves"
   type        = string
-  default     = "mi-primera-llaves-cl"
+  default     = "mi-primera-llaves-ja"
 
 }
 
